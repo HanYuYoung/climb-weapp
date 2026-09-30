@@ -1,0 +1,53 @@
+{
+  "appid": "wx2fdc1290e25bd780",
+  "compileType": "miniprogram",
+  "libVersion": "3.15.2",
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "README.md" },
+      { "type": "file", "value": "AGENTS.md" },
+      { "type": "file", "value": ".gitignore" },
+      { "type": "file", "value": ".gitattributes" },
+      { "type": "file", "value": "屏幕截图.jpeg" },
+      { "type": "file", "value": "climb-badge-ui.html" },
+      { "type": "file", "value": "assets/icon-medal.svg" },
+      { "type": "file", "value": "assets/icon-scale.svg" },
+      { "type": "file", "value": "assets/icon-treadmill.svg" },
+      { "type": "folder", "value": "tests" },
+      { "type": "folder", "value": "preview" }
+    ],
+    "include": []
+  },
+  "setting": {
+    "coverView": true,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "enhance": true,
+    "showShadowRootInWxmlPanel": true,
+    "packNpmRelationList": [],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false
+  },
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "auto",
+    "tabSize": 2
+  },
+  "simulatorPluginLibVersion": {}
+}

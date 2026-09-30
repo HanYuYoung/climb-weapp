@@ -1,0 +1,513 @@
+<!-- pages/index/index.wxml -->
+<view class="page">
+  <scroll-view class="screen-scroll" scroll-y="true" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="shell" style="padding-top: {{statusBarHeight}}px;">
+      <view class="topbar">
+        <view class="title">
+          <text class="title-main">{{pageTitle}}</text>
+          <text class="title-sub">{{pageSubtitle}}</text>
+        </view>
+        <block wx:if="{{activeTab == 'mine'}}">
+          <button wx:if="{{!isProfileEditing}}" class="settings-btn" bindtap="editProfile" hover-class="press" aria-label="编辑头像和昵称">
+            <view class="settings-square">
+              <text class="settings-icon">⚙</text>
+            </view>
+          </button>
+        </block>
+      </view>
+
+      <view wx:if="{{activeTab == 'home'}}" class="tab-fade">
+        <view class="hero-card">
+          <image class="hero-photo" src="/assets/gym-treadmill.jpg" mode="aspectFill"></image>
+          <view class="hero-shade"></view>
+          <view class="hero-content">
+            <text class="hero-chip">TREADMILL INCLINE</text>
+            <text class="hero-title">累计训练 <text class="hero-highlight">{{trainingDays}}</text> 天</text>
+            <text class="hero-sub">本月已爬坡 {{monthDistanceText}} km{{monthClimbed > 0 ? ' · 爬升 ' + monthClimbed + ' m' : ''}}</text>
+          </view>
+        </view>
+
+        <view class="panel record-panel">
+          <view class="panel-head">
+            <view>
+              <text class="panel-title">快速记录</text>
+              <text class="panel-sub">{{recordStatusText}}</text>
+            </view>
+            <view class="panel-icon green">
+              <image src="/assets/icon-treadmill.png" mode="aspectFit"></image>
+            </view>
+          </view>
+
+          <view class="date-row">
+            <text class="field-label">记录日期</text>
+            <view class="date-chips">
+              <button class="chip {{recordDate == todayText ? 'active' : ''}}" data-value="today" bindtap="setRecordDate" hover-class="chip-press">今天</button>
+              <button class="chip {{recordDate == yesterdayText ? 'active' : ''}}" data-value="yesterday" bindtap="setRecordDate" hover-class="chip-press">昨天</button>
+              <picker mode="date" value="{{recordDate}}" bindchange="onRecordDateChange">
+                <view class="chip chip-picker {{recordDateText != '今天' && recordDateText != '昨天' ? 'active' : ''}}">
+                  <text>{{recordDateText == '今天' || recordDateText == '昨天' ? '选择日期' : recordDateText}}</text>
+                </view>
+              </picker>
+            </view>
+          </view>
+
+          <view class="field-main">
+            <text class="field-label">爬坡距离</text>
+            <view class="input-box {{focusedField == 'distance' ? 'input-focused' : ''}}">
+              <input value="{{distanceInput}}" type="digit" placeholder="输入公里数" data-field="distance" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onDistanceInput" />
+              <text class="unit">km</text>
+            </view>
+          </view>
+
+          <view class="field-trio">
+            <view class="trio-item">
+              <text class="field-label">坡度</text>
+              <view class="input-box trio-box {{focusedField == 'incline' ? 'input-focused' : ''}}">
+                <input value="{{inclineInput}}" type="digit" placeholder="5" data-field="incline" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onInclineInput" />
+                <text class="unit">%</text>
+              </view>
+            </view>
+            <view class="trio-item">
+              <text class="field-label">时长</text>
+              <view class="input-box trio-box {{focusedField == 'duration' ? 'input-focused' : ''}}">
+                <input value="{{durationInput}}" type="number" placeholder="30" data-field="duration" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onDurationInput" />
+                <text class="unit">分</text>
+              </view>
+            </view>
+            <view class="trio-item">
+              <text class="field-label">体重</text>
+              <view class="input-box trio-box {{focusedField == 'weight' ? 'input-focused' : ''}}">
+                <input value="{{weightInput}}" type="digit" placeholder="70" data-field="weight" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onWeightInput" />
+                <text class="unit">kg</text>
+              </view>
+            </view>
+          </view>
+
+          <button class="primary" bindtap="saveRecord" hover-class="press">
+            <text>保存记录</text>
+          </button>
+        </view>
+
+        <view class="metric-grid">
+          <view class="metric-cell">
+            <view class="metric-card">
+              <image class="metric-icon" src="/assets/icon-treadmill.png" mode="aspectFit"></image>
+              <text class="metric-label">本月距离</text>
+              <view class="metric-value {{monthBump ? 'value-bump' : ''}}"><text>{{monthDistanceText}}</text><text>km</text></view>
+              <text class="metric-note">{{distanceTargetText}}</text>
+            </view>
+          </view>
+          <view class="metric-cell">
+            <view class="metric-card purple">
+              <image class="metric-icon" src="/assets/icon-person.png" mode="aspectFit"></image>
+              <text class="metric-label">累计打卡</text>
+              <view class="metric-value {{trainingBump ? 'value-bump' : ''}}"><text>{{trainingDays}}</text><text>天</text></view>
+              <text class="metric-note">累计训练天数</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="section-head">
+            <view>
+              <text class="section-title">最近记录</text>
+              <text class="section-sub">按保存时间排序，点击可编辑</text>
+            </view>
+            <button class="text-btn" bindtap="switchToStats" hover-class="press">统计</button>
+          </view>
+
+          <view wx:if="{{recentRecords.length}}" class="record-list">
+            <view class="record-row" wx:for="{{recentRecords}}" wx:key="id" data-id="{{item.id}}" bindtap="openEditRecord" hover-class="row-hover" role="button" aria-label="编辑记录">
+              <view class="row-icon {{item.theme}}">
+                <image src="{{item.icon}}" mode="aspectFit"></image>
+              </view>
+              <view class="row-copy">
+                <text class="row-title">{{item.title}}</text>
+                <text class="row-desc">{{item.desc}}</text>
+              </view>
+              <text class="row-tag">{{item.tag}}</text>
+            </view>
+          </view>
+          <view wx:else class="empty-card">
+            <image src="/assets/icon-treadmill.png" mode="aspectFit"></image>
+            <text>还没有训练记录</text>
+            <text>输入距离和体重后保存第一条记录</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{activeTab == 'stats'}}" class="tab-fade">
+        <view class="panel chart-panel">
+          <view class="tabs">
+            <button class="tab {{chartMode == 'distance' ? 'active' : ''}}" data-mode="distance" bindtap="switchChartMode" hover-class="press">距离</button>
+            <button class="tab {{chartMode == 'weight' ? 'active' : ''}}" data-mode="weight" bindtap="switchChartMode" hover-class="press">体重</button>
+          </view>
+
+          <block wx:if="{{chartMode == 'distance'}}">
+            <view class="stat-head">
+              <view>
+                <text class="stat-label">{{chartTitle}}</text>
+                <view class="stat-value {{chartBump ? 'value-bump' : ''}}"><text>{{chartValue}}</text><text>{{chartUnit}}</text></view>
+              </view>
+              <text class="stat-hint">{{chartHint}}</text>
+            </view>
+
+            <view wx:if="{{hasRecords}}" class="bars-head">
+              <text class="bars-title">本周每日距离</text>
+              <text class="bars-total">本周合计 {{weekDistanceText}} km</text>
+            </view>
+
+            <view wx:if="{{hasRecords}}" class="bars">
+              <view class="bar-col" wx:for="{{weekBars}}" wx:key="date">
+                <view class="bar-fill {{item.active ? 'active' : ''}}" style="height: {{item.height}}%;"></view>
+              </view>
+            </view>
+            <view wx:else class="chart-empty">
+              <image src="/assets/icon-scale.png" mode="aspectFit"></image>
+              <text>保存记录后生成本周图表</text>
+            </view>
+            <view class="axis">
+              <text wx:for="{{weekBars}}" wx:key="date">{{item.day}}</text>
+            </view>
+          </block>
+
+          <block wx:else>
+            <view class="stat-head">
+              <view>
+                <text class="stat-label">体重趋势</text>
+                <view class="stat-value blue-value {{chartBump ? 'value-bump' : ''}}"><text>{{currentWeightText}}</text><text>kg</text></view>
+              </view>
+            </view>
+            <view class="range-tabs">
+              <button class="range-tab {{chartRange == 'week' ? 'active' : ''}}" data-range="week" bindtap="switchChartRange" hover-class="press">7天</button>
+              <button class="range-tab {{chartRange == 'month' ? 'active' : ''}}" data-range="month" bindtap="switchChartRange" hover-class="press">30天</button>
+              <button class="range-tab {{chartRange == 'all' ? 'active' : ''}}" data-range="all" bindtap="switchChartRange" hover-class="press">全部</button>
+            </view>
+            <view class="line-wrap">
+              <canvas type="2d" id="weightChart" class="line-canvas"></canvas>
+            </view>
+            <text class="chart-note">{{weightTrendText}}</text>
+          </block>
+        </view>
+
+        <view class="section">
+          <view class="calendar-card">
+            <view class="calendar-head">
+              <button class="cal-nav" data-delta="-1" bindtap="switchCalendarMonth" hover-class="press" aria-label="上个月">‹</button>
+              <text class="calendar-title">{{calendar.title}}</text>
+              <button class="cal-nav" data-delta="1" bindtap="switchCalendarMonth" hover-class="press" aria-label="下个月">›</button>
+            </view>
+            <view class="calendar-week">
+              <text wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="calendar-grid">
+              <view class="cal-cell {{item.inMonth ? '' : 'cal-cell-empty'}} {{item.isToday ? 'cal-cell-today' : ''}}" wx:for="{{calendar.cells}}" wx:key="key">
+                <text class="cal-day">{{item.day}}</text>
+                <text class="cal-distance">{{item.distance > 0 ? item.distance : ''}}</text>
+              </view>
+            </view>
+            <text class="calendar-hint">有训练的日子会显示距离，坚持打卡点亮你的日历</text>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="goal-panel gold-panel">
+            <view class="goal-row">
+              <view>
+                <text class="panel-title">月度距离目标</text>
+                <text class="panel-sub">{{distanceTargetText}}</text>
+              </view>
+              <view class="goal-right">
+                <text class="goal-percent">{{distanceProgress}}%</text>
+                <button class="goal-edit-btn" bindtap="switchToMine" hover-class="press" aria-label="调整月度距离目标">调整</button>
+              </view>
+            </view>
+            <view class="progress-track">
+              <view class="progress-fill" style="width: {{distanceProgress}}%;"></view>
+            </view>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="goal-panel blue-panel">
+            <view class="goal-row">
+              <view>
+                <text class="panel-title">体重目标</text>
+                <text class="panel-sub">{{weightTargetText}}</text>
+              </view>
+              <view class="goal-right">
+                <text class="goal-percent blue">{{weightProgress}}%</text>
+                <button class="goal-edit-btn" bindtap="switchToMine" hover-class="press" aria-label="调整体重目标">调整</button>
+              </view>
+            </view>
+            <view class="progress-track">
+              <view class="progress-fill blue-fill" style="width: {{weightProgress}}%;"></view>
+            </view>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="section-head">
+            <view>
+              <text class="section-title">训练记录</text>
+              <text class="section-sub">点击记录可编辑或删除</text>
+            </view>
+          </view>
+
+          <view wx:if="{{recordItems.length}}" class="record-list">
+            <view class="record-row record-edit-row" wx:for="{{recordItems}}" wx:key="id" data-id="{{item.id}}" bindtap="openEditRecord" hover-class="row-hover" role="button" aria-label="编辑记录">
+              <view class="row-icon green">
+                <image src="/assets/icon-treadmill.png" mode="aspectFit"></image>
+              </view>
+              <view class="row-copy">
+                <text class="row-title">{{item.title}}</text>
+                <text class="row-desc">{{item.desc}}</text>
+              </view>
+              <text class="row-tag">编辑</text>
+            </view>
+          </view>
+          <view wx:else class="empty-card">
+            <image src="/assets/icon-treadmill.png" mode="aspectFit"></image>
+            <text>还没有训练记录</text>
+            <text>保存记录后可以在这里管理</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{activeTab == 'mine'}}" class="tab-fade">
+        <view class="profile-card">
+          <image class="profile-photo" src="/assets/gym-treadmill.jpg" mode="aspectFill"></image>
+          <view class="profile-shade"></view>
+          <view class="profile-body">
+            <button wx:if="{{isProfileEditing}}" class="avatar-card-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="选择头像">
+              <image wx:if="{{profileAvatarUrl}}" class="avatar-img" src="{{profileAvatarUrl}}" mode="aspectFill"></image>
+              <view wx:else class="avatar-text avatar-placeholder">
+                <view class="avatar-glyph">
+                  <view class="avatar-glyph-head"></view>
+                  <view class="avatar-glyph-body"></view>
+                </view>
+              </view>
+            </button>
+            <image wx:elif="{{profileAvatarUrl}}" class="avatar-img avatar-static" src="{{profileAvatarUrl}}" mode="aspectFill"></image>
+            <view wx:else class="avatar-text avatar-placeholder avatar-static">
+              <view class="avatar-glyph">
+                <view class="avatar-glyph-head"></view>
+                <view class="avatar-glyph-body"></view>
+              </view>
+            </view>
+            <view class="profile-copy">
+              <text class="profile-name">{{profileNickName || '未设置昵称'}}</text>
+              <text class="profile-meta">{{hasUserInfo ? profileMeta : '头像和昵称尚未设置'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{isProfileEditing}}" class="profile-editor">
+          <text class="field-label">微信昵称</text>
+          <view class="profile-name-box {{focusedField == 'nickname' ? 'input-focused' : ''}}">
+            <input
+              class="profile-name-input"
+              value="{{profileNickName}}"
+              type="nickname"
+              maxlength="20"
+              confirm-type="done"
+              placeholder="点击选择或输入微信昵称"
+              placeholder-class="profile-name-placeholder"
+              aria-label="微信昵称"
+              data-field="nickname"
+              bindfocus="onFieldFocus"
+              bindblur="onFieldBlur"
+              bindinput="onProfileNicknameInput"
+            />
+          </view>
+          <button class="profile-save-wide" bindtap="saveProfile" hover-class="press">保存资料</button>
+        </view>
+
+        <view class="section">
+          <view class="current-weight-card">
+            <view>
+              <text class="current-weight-label">当前体重</text>
+              <view class="current-weight-value">
+                <text>{{currentWeightText}}</text>
+                <text>kg</text>
+              </view>
+            </view>
+            <view class="weight-card-actions">
+              <button class="weight-update-btn" bindtap="editCurrentWeight" hover-class="press">更新</button>
+              <text class="weight-card-hint">{{weightCardHint}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="panel">
+            <view class="panel-head">
+              <view>
+                <text class="panel-title">训练目标</text>
+                <text class="panel-sub">设置月度距离和目标体重</text>
+              </view>
+              <view class="panel-icon gold">
+                <image src="/assets/icon-medal.png" mode="aspectFit"></image>
+              </view>
+            </view>
+
+            <view class="field-stack">
+              <view class="field">
+                <text class="field-label">月度距离目标</text>
+                <view class="input-box {{focusedField == 'monthlyTarget' ? 'input-focused' : ''}}">
+                  <input value="{{monthlyTargetInput}}" type="digit" placeholder="例如 45" data-field="monthlyTarget" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onMonthlyTargetInput" />
+                  <text class="unit">km</text>
+                </view>
+              </view>
+              <view class="field">
+                <text class="field-label">目标体重</text>
+                <text class="field-hint">{{currentWeight ? '当前体重 ' + currentWeightText + ' kg' : '请先在上方记录当前体重'}}</text>
+                <view class="input-box {{focusedField == 'targetWeight' ? 'input-focused' : ''}}">
+                  <input value="{{targetWeightInput}}" type="digit" placeholder="例如 64.2" data-field="targetWeight" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onTargetWeightInput" />
+                  <text class="unit">kg</text>
+                </view>
+              </view>
+            </view>
+
+            <button class="secondary" bindtap="saveGoals" hover-class="press">保存目标</button>
+          </view>
+        </view>
+
+        <button class="share-achievement" bindtap="shareAchievement" hover-class="press">
+          <image src="/assets/icon-medal.png" mode="aspectFit"></image>
+          <text>分享我的训练成就</text>
+        </button>
+
+      </view>
+
+      <view wx:else class="tab-fade">
+        <view class="badge-overview">
+          <view class="badge-overview-top">
+            <view>
+              <text class="badge-overview-label">成长收藏</text>
+              <text class="badge-overview-title">训练成就</text>
+            </view>
+            <view class="badge-overview-count">
+              <text>{{badgeUnlockedCount}}</text>
+              <text>/ {{badgeTotal}}</text>
+            </view>
+          </view>
+          <text class="badge-overview-meta">已点亮 {{badgeUnlockedCount}} 枚 · 完成度 {{badgeCompletion}}%</text>
+          <view class="badge-overview-progress">
+            <view style="width: {{badgeCompletion}}%;"></view>
+          </view>
+          <text class="badge-overview-hint">坚持训练，把每一枚徽章都收进你的收藏</text>
+        </view>
+
+        <view class="section" wx:for="{{badgeGroups}}" wx:key="category">
+          <view class="badge-group-head">
+            <text class="badge-group-title">{{item.category}}</text>
+            <text class="badge-group-count"><text class="{{item.unlockedCount == item.total ? 'on' : ''}}">{{item.unlockedCount}}</text><text> / {{item.total}} 已点亮</text></text>
+          </view>
+
+          <view class="badge-grid">
+            <view class="badge-cell" wx:for="{{item.items}}" wx:key="key" wx:for-item="badge">
+              <view class="badge-card {{badge.unlocked ? 'unlocked' : 'locked'}}">
+                <view class="badge-medal {{badge.theme}}">
+                  <image src="{{badge.icon}}" mode="aspectFit"></image>
+                </view>
+                <view class="badge-name-row">
+                  <text class="badge-name">{{badge.name}}</text>
+                  <text class="badge-status {{badge.unlocked ? 'on' : ''}}">{{badge.progressLabel}}</text>
+                </view>
+                <text class="badge-desc">{{badge.desc}}</text>
+                <view class="badge-progress">
+                  <view style="width: {{badge.progress}}%;"></view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="badge-rules-link">
+          <button class="text-btn" bindtap="showBadgeRules" hover-class="press">查看徽章规则</button>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{badgeCelebration.visible}}" class="celebration-mask" aria-role="dialog" aria-label="获得新徽章">
+    <view class="badge-celebration celebration-theme-{{badgeCelebration.theme}}">
+      <view class="celebration-accent"></view>
+      <text class="celebration-eyebrow">新徽章已点亮</text>
+      <view class="celebration-medal {{badgeCelebration.theme}}">
+        <image src="{{badgeCelebration.icon}}" mode="aspectFit"></image>
+      </view>
+      <text class="celebration-title">{{badgeCelebration.name}}</text>
+      <text class="celebration-category">{{badgeCelebration.category}}</text>
+      <text class="celebration-desc">{{badgeCelebration.desc}}</text>
+      <button class="celebration-button" bindtap="closeBadgeCelebration" hover-class="press">收下徽章</button>
+    </view>
+  </view>
+
+  <view wx:if="{{isEditingRecord}}" class="edit-mask" catchtap="closeEditRecord">
+    <view class="edit-sheet" catchtap="noop">
+      <view class="edit-head">
+        <text class="edit-title">编辑记录</text>
+        <button class="edit-close" bindtap="closeEditRecord" hover-class="press" aria-label="关闭编辑">✕</button>
+      </view>
+
+      <picker mode="date" value="{{editDate}}" bindchange="onEditDateChange">
+        <view class="edit-date-row">
+          <text class="field-label">训练日期</text>
+          <view class="input-box edit-date-box">
+            <text class="edit-date-text">{{editDate}}</text>
+          </view>
+        </view>
+      </picker>
+
+      <view class="field-main">
+        <text class="field-label">爬坡距离</text>
+        <view class="input-box {{focusedField == 'editDistance' ? 'input-focused' : ''}}">
+          <input value="{{editDistance}}" type="digit" placeholder="公里" data-field="editDistance" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onEditDistanceInput" />
+          <text class="unit">km</text>
+        </view>
+      </view>
+
+      <view class="field-trio">
+        <view class="trio-item">
+          <text class="field-label">坡度</text>
+          <view class="input-box trio-box {{focusedField == 'editIncline' ? 'input-focused' : ''}}">
+            <input value="{{editIncline}}" type="digit" placeholder="5" data-field="editIncline" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onEditInclineInput" />
+            <text class="unit">%</text>
+          </view>
+        </view>
+        <view class="trio-item">
+          <text class="field-label">时长</text>
+          <view class="input-box trio-box {{focusedField == 'editDuration' ? 'input-focused' : ''}}">
+            <input value="{{editDuration}}" type="number" placeholder="30" data-field="editDuration" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onEditDurationInput" />
+            <text class="unit">分</text>
+          </view>
+        </view>
+        <view class="trio-item">
+          <text class="field-label">体重</text>
+          <view class="input-box trio-box {{focusedField == 'editWeight' ? 'input-focused' : ''}}">
+            <input value="{{editWeight}}" type="digit" placeholder="70" data-field="editWeight" bindfocus="onFieldFocus" bindblur="onFieldBlur" bindinput="onEditWeightInput" />
+            <text class="unit">kg</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="edit-actions">
+        <button class="edit-delete" bindtap="deleteEditingRecord" hover-class="press" aria-label="删除记录">删除</button>
+        <button class="edit-save" bindtap="saveEditRecord" hover-class="press">保存修改</button>
+      </view>
+    </view>
+  </view>
+
+  <canvas wx:if="{{shareCanvasReady}}" type="2d" id="shareCanvas" class="share-canvas"></canvas>
+
+  <view class="bottom-nav">
+    <button class="nav {{activeTab == item.key ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="key" data-tab="{{item.key}}" bindtap="switchTabView" hover-class="nav-press" aria-label="{{item.label}}">
+      <view class="nav-icon">
+        <view class="nav-glyph nav-glyph-{{item.key}}"></view>
+      </view>
+      <text>{{item.label}}</text>
+    </button>
+  </view>
+</view>

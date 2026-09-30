@@ -1,0 +1,28 @@
+/** app.wxss **/
+page {
+  box-sizing: border-box;
+}
+
+view,
+text,
+image,
+button,
+input,
+scroll-view {
+  box-sizing: border-box;
+}
+
+button {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  line-height: normal;
+  background: transparent;
+  color: inherit;
+  min-width: 0;
+}
+
+button::after {
+  border: 0;
+}
